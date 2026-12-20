@@ -15,8 +15,42 @@
   ns.__adDomFallbackReady = true;
 
   var STYLE_ID = 'blockadstv-ad-hide-css';
+  var TV_UX_STYLE_ID = 'blockadstv-tv-ux-css';
+  var PREMIUM_BADGE_ATTR = 'data-blockadstv-premium';
   var CHECK_INTERVAL_MS = 500;
   var OBSERVER_DEBOUNCE_MS = 200;
+
+  var TV_UX_CSS = [
+    'html, body {',
+    '  background-color: #0F0F0F !important;',
+    '  overflow: hidden !important;',
+    '  user-select: none !important;',
+    '  -webkit-user-select: none !important;',
+    '  -webkit-tap-highlight-color: transparent !important;',
+    '}',
+    'input, textarea, [contenteditable="true"] {',
+    '  user-select: text !important;',
+    '  -webkit-user-select: text !important;',
+    '}',
+    '[' + PREMIUM_BADGE_ATTR + '="badge"] {',
+    '  display: inline-flex !important;',
+    '  align-items: center !important;',
+    '  gap: 6px !important;',
+    '  margin-left: 8px !important;',
+    '  padding: 2px 8px !important;',
+    '  border-radius: 4px !important;',
+    '  background: #FF0000 !important;',
+    '  color: #FFFFFF !important;',
+    '  font-family: "Roboto", "YouTube Sans", Arial, sans-serif !important;',
+    '  font-size: 13px !important;',
+    '  font-weight: 700 !important;',
+    '  letter-spacing: 0.4px !important;',
+    '  line-height: 1.2 !important;',
+    '  vertical-align: middle !important;',
+    '  pointer-events: none !important;',
+    '  flex-shrink: 0 !important;',
+    '}'
+  ].join('\n');
 
   var HIDE_CSS = [
     'ytlr-ad-slot-renderer,',
@@ -31,6 +65,16 @@
     'ytd-promoted-sparkles-text-search-renderer,',
     'ytd-rich-item-renderer:has(ytd-ad-slot-renderer),',
     'yt-promoted-video-renderer,',
+    'ytlr-mealbar-promo-renderer,',
+    'ytd-mealbar-promo-renderer,',
+    'ytlr-promo-banner-renderer,',
+    'ytlr-upsell-dialog-renderer,',
+    'ytd-upsell-dialog-renderer,',
+    'ytd-survey-trigger-renderer,',
+    'yt-survey-view-model,',
+    'ytlr-mealbar-promo-renderer [aria-label*="Premium"],',
+    'ytlr-promo-banner-renderer [aria-label*="Premium"],',
+    'ytlr-upsell-dialog-renderer [aria-label*="Premium"],',
     '.ytp-ad-overlay-container,',
     '.ytp-ad-message-container,',
     '.ytp-ad-action-interstitial {',
@@ -46,6 +90,7 @@
   var intervalId = null;
   var observer = null;
   var debounceTimer = null;
+  var premiumBadgeApplied = false;
 
   function isAdBlockEnabled() {
     var cfg = root.__blockAdsTvConfig;
@@ -65,10 +110,67 @@
     }
   }
 
+  function injectTvUxCss() {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    if (document.getElementById(TV_UX_STYLE_ID)) {
+      return;
+    }
+    var target = document.head || document.documentElement;
+    if (!target) {
+      return;
+    }
+    var styleEl = document.createElement('style');
+    styleEl.id = TV_UX_STYLE_ID;
+    styleEl.type = 'text/css';
+    styleEl.textContent = TV_UX_CSS;
+    target.appendChild(styleEl);
+  }
+
+  function applyPremiumBadge() {
+    try {
+      if (typeof document === 'undefined') {
+        return false;
+      }
+      var selectors = [
+        'ytlr-app-header-logo',
+        '.ytlr-logo',
+        'ytd-topbar-logo-renderer',
+        '#logo'
+      ];
+      var logo = null;
+      for (var i = 0; i < selectors.length; i++) {
+        logo = document.querySelector(selectors[i]);
+        if (logo) {
+          break;
+        }
+      }
+      if (!logo) {
+        return false;
+      }
+      if (logo.getAttribute(PREMIUM_BADGE_ATTR) === 'applied' ||
+          logo.querySelector('[' + PREMIUM_BADGE_ATTR + '="badge"]')) {
+        return true;
+      }
+      var badge = document.createElement('span');
+      badge.setAttribute(PREMIUM_BADGE_ATTR, 'badge');
+      badge.setAttribute('aria-hidden', 'true');
+      badge.textContent = 'Premium';
+      logo.setAttribute(PREMIUM_BADGE_ATTR, 'applied');
+      logo.appendChild(badge);
+      premiumBadgeApplied = true;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   function injectCss() {
     if (typeof document === 'undefined') {
       return;
     }
+    injectTvUxCss();
     if (!isAdBlockEnabled()) {
       removeCss();
       return;
@@ -219,11 +321,14 @@
       return;
     }
     observer = new MutationObserver(function () {
-      if (!isAdBlockEnabled() || debounceTimer !== null) {
+      if ((!isAdBlockEnabled() && premiumBadgeApplied) || debounceTimer !== null) {
         return;
       }
       debounceTimer = setTimeout(function () {
         debounceTimer = null;
+        if (!premiumBadgeApplied) {
+          applyPremiumBadge();
+        }
         if (isAdBlockEnabled()) {
           checkAdState();
         }
@@ -254,6 +359,7 @@
 
   function init() {
     injectCss();
+    applyPremiumBadge();
     startLoop();
     startObserver();
 
@@ -284,6 +390,7 @@
   ns.adFallback = {
     checkAdState: checkAdState,
     injectCss: injectCss,
-    removeCss: removeCss
+    removeCss: removeCss,
+    applyPremiumBadge: applyPremiumBadge
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -17,6 +17,7 @@ class TvWebViewClient(
     private val scriptInjector: ScriptInjector,
     private val documentStartInstalled: Boolean,
     private val onPageStartedCallback: ((String?) -> Unit)? = null,
+    private val onPageCommitVisibleCallback: ((String?) -> Unit)? = null,
     private val onPageFinishedCallback: ((String?) -> Unit)? = null,
     private val onMainFrameErrorCallback: ((Int, String) -> Unit)? = null,
     private val onRenderProcessGoneCallback: ((Boolean) -> Unit)? = null
@@ -49,6 +50,11 @@ class TvWebViewClient(
             scriptInjector.injectOnPageStarted(view)
         }
         onPageStartedCallback?.invoke(url)
+    }
+
+    override fun onPageCommitVisible(view: WebView?, url: String?) {
+        super.onPageCommitVisible(view, url)
+        onPageCommitVisibleCallback?.invoke(url)
     }
 
     override fun onPageFinished(view: WebView?, url: String?) {

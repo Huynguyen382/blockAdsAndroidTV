@@ -1,7 +1,7 @@
 <resources>
-    <color name="tv_background">#0F0F13</color>
-    <color name="tv_accent">#38BDF8</color>
-    <color name="tv_accent_dark">#0284C7</color>
-    <color name="tv_text_primary">#F8FAFC</color>
-    <color name="tv_text_secondary">#94A3B8</color>
+    <color name="tv_background">#0F0F0F</color>
+    <color name="tv_accent">#FF0000</color>
+    <color name="tv_accent_dark">#CC0000</color>
+    <color name="tv_text_primary">#FFFFFF</color>
+    <color name="tv_text_secondary">#AAAAAA</color>
 </resources>

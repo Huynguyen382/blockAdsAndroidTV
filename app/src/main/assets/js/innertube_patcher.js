@@ -36,7 +36,10 @@
     'actionCompanionAdRenderer',
     'inFeedAdLayoutRenderer',
     'bannerPromoRenderer',
-    'primetimePromoRenderer'
+    'primetimePromoRenderer',
+    'mealbarPromoRenderer',
+    'upsellDialogRenderer',
+    'surveyTriggerRenderer'
   ];
 
   // Top-level / nested object keys to delete from player/next payloads
@@ -59,7 +62,10 @@
     'actionCompanionAdRenderer',
     'inFeedAdLayoutRenderer',
     'bannerPromoRenderer',
-    'primetimePromoRenderer'
+    'primetimePromoRenderer',
+    'mealbarPromoRenderer',
+    'upsellDialogRenderer',
+    'surveyTriggerRenderer'
   ];
 
   var AD_KEYS_MAP = Object.create(null);
