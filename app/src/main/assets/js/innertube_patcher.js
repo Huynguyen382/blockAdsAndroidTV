@@ -373,6 +373,9 @@
           var xhr = this;
           this.addEventListener('load', function () {
             try {
+              if (xhr.responseType && xhr.responseType !== 'text') {
+                return;
+              }
               var text = respTextDesc && respTextDesc.get ? respTextDesc.get.call(xhr) : '';
               if (typeof text === 'string' && text.indexOf('videoDetails') !== -1) {
                 var parsed = origJsonParse.call(JSON, text);

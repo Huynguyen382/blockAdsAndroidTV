@@ -13,6 +13,7 @@
 }
 
 -keep class com.blockadstv.bridge.** { *; }
+-keep class com.blockadstv.model.** { *; }
 
 # OkHttp / Kotlin coroutines
 -dontwarn okhttp3.**

@@ -33,6 +33,15 @@
   var skippedKeysForCurrentVideo = Object.create(null);
   var boundVideo = null;
   var timeUpdateHandler = null;
+  var lastSponsorBlockEnabled = isSponsorBlockEnabled();
+  var lastCategoriesKey = getCategoriesKey(getConfig().sbCategories);
+
+  function getCategoriesKey(cats) {
+    if (!Array.isArray(cats)) {
+      return '';
+    }
+    return cats.slice().sort().join(',');
+  }
 
   function getConfig() {
     var cfg = root.__blockAdsTvConfig;
@@ -155,6 +164,10 @@
     if (!videoId || !isSponsorBlockEnabled()) {
       return;
     }
+    var cfg = getConfig();
+    if (Array.isArray(cfg.sbCategories) && cfg.sbCategories.length === 0) {
+      return;
+    }
     if (requestedVideoIds[videoId]) {
       return;
     }
@@ -263,11 +276,23 @@
     setCurrentVideoId(videoId);
   };
 
-  // React to config changes (e.g. SponsorBlock toggled ON mid-video)
+  // React to config changes (e.g. SponsorBlock toggled ON or categories changed mid-video)
   if (typeof ns.onConfigChange === 'function') {
     ns.onConfigChange(function (cfg) {
-      if (cfg && cfg.sponsorBlockEnabled && currentVideoId) {
-        requestSegmentsForVideo(currentVideoId);
+      var nowEnabled = cfg ? cfg.sponsorBlockEnabled !== false : isSponsorBlockEnabled();
+      var nowCategoriesKey = getCategoriesKey(cfg ? cfg.sbCategories : getConfig().sbCategories);
+      var flippedOn = !lastSponsorBlockEnabled && nowEnabled;
+      var categoriesChanged = nowCategoriesKey !== lastCategoriesKey;
+
+      lastSponsorBlockEnabled = nowEnabled;
+      lastCategoriesKey = nowCategoriesKey;
+
+      if (flippedOn || categoriesChanged) {
+        requestedVideoIds = Object.create(null);
+        if (nowEnabled && currentVideoId) {
+          skippedKeysForCurrentVideo = Object.create(null);
+          requestSegmentsForVideo(currentVideoId);
+        }
       }
     });
   }

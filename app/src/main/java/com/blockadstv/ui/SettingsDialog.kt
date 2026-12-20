@@ -8,7 +8,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
-import android.widget.Switch
+import androidx.appcompat.widget.SwitchCompat
 import com.blockadstv.R
 import com.blockadstv.data.SettingsRepository
 import com.blockadstv.model.AppSettings
@@ -41,9 +41,9 @@ class SettingsDialog(
 
         val view = LayoutInflater.from(context).inflate(R.layout.dialog_settings, null)
 
-        val switchAdBlock = view.findViewById<Switch>(R.id.switch_adblock)
-        val switchSponsorBlock = view.findViewById<Switch>(R.id.switch_sponsorblock)
-        val switchToast = view.findViewById<Switch>(R.id.switch_toast)
+        val switchAdBlock = view.findViewById<SwitchCompat>(R.id.switch_adblock)
+        val switchSponsorBlock = view.findViewById<SwitchCompat>(R.id.switch_sponsorblock)
+        val switchToast = view.findViewById<SwitchCompat>(R.id.switch_toast)
 
         val categoryCheckboxes = linkedMapOf(
             AppSettings.CATEGORY_SPONSOR to view.findViewById<CheckBox>(R.id.cb_sb_sponsor),

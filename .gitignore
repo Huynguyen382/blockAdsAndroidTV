@@ -51,4 +51,6 @@ desktop.ini
 # Node / JS test artifacts
 node_modules/
 js-tests/node_modules/
-!README.md
+
+# Internal design blueprint (keep local copy, do not track in git)
+PROJECT_ANALYSIS.md

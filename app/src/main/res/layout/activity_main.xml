@@ -3,7 +3,6 @@
     android:id="@+id/root_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/tv_background"
     android:keepScreenOn="true">
 
     <WebView

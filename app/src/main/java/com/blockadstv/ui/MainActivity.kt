@@ -127,6 +127,9 @@ class MainActivity : AppCompatActivity() {
                         Toast.LENGTH_SHORT
                     ).show()
                 }
+            },
+            onRenderProcessGoneCallback = { didCrash ->
+                handleWebViewRenderProcessGone(didCrash)
             }
         )
 
@@ -250,6 +253,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun openSettingsDialog() {
         if (isFinishing || isDestroyed || isSettingsOpen()) return
+        mainHandler.removeCallbacks(backLongPressRunnable)
+        keyEventHandler.reset()
         settingsDialog = SettingsDialog.show(
             context = this,
             scope = lifecycleScope,
@@ -260,6 +265,34 @@ class MainActivity : AppCompatActivity() {
                 webView?.requestFocus()
             }
         )
+    }
+
+    private fun handleWebViewRenderProcessGone(didCrash: Boolean) {
+        mainHandler.post {
+            settingsDialog?.dismiss()
+            settingsDialog = null
+
+            webView?.let { wv ->
+                wv.removeJavascriptInterface(AndroidBridge.JS_INTERFACE_NAME)
+                (wv.parent as? ViewGroup)?.removeView(wv)
+                wv.destroy()
+            }
+            androidBridge = null
+            webView = null
+
+            if (!isFinishing && !isDestroyed) {
+                Toast.makeText(
+                    this,
+                    if (didCrash) {
+                        "WebView gặp sự cố, đang khởi động lại..."
+                    } else {
+                        "Bộ nhớ thấp, đang tải lại WebView..."
+                    },
+                    Toast.LENGTH_SHORT
+                ).show()
+                recreate()
+            }
+        }
     }
 
     private fun clearCacheAndCookies() {
