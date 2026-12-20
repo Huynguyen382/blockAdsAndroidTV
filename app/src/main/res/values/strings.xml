@@ -1,5 +1,9 @@
 <resources>
-    <string name="app_name">BlockAdsTV</string>
+    <string name="app_name">BlockAdsTV Premium</string>
+    <string name="premium_wordmark">Premium</string>
+    <string name="error_network_title">Không thể kết nối</string>
+    <string name="error_network_subtitle">Vui lòng kiểm tra kết nối mạng Internet trên TV và thử lại.</string>
+    <string name="btn_retry">Thử lại</string>
     <string name="settings_title">Cài đặt BlockAdsTV</string>
     <string name="settings_hint">Dùng phím D-Pad (Lên/Xuống/OK) để điều chỉnh. Nhấn Back hoặc Đóng để quay lại.</string>
     <string name="settings_adblock">Chặn quảng cáo (AdBlock)</string>

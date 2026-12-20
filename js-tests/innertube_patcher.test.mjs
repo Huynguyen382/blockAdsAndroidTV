@@ -120,6 +120,34 @@ describe('innertube_patcher.js', () => {
     assert.equal(cleaned.contents[1].videoRenderer.videoId, 'organic2');
   });
 
+  it('strips Premium upsell/nag/survey renderers and preserves them when adBlockEnabled is false', () => {
+    const ctx = loadScripts(['config_bridge.js', 'innertube_patcher.js']);
+    const makePayload = () => ({
+      contents: [
+        { mealbarPromoRenderer: { id: 'upsell1' } },
+        { upsellDialogRenderer: { id: 'upsell2' } },
+        { surveyTriggerRenderer: { id: 'survey1' } },
+        { videoRenderer: { videoId: 'organicKeep', title: 'Keep Me' } }
+      ],
+      onResponseReceivedActions: [
+        { openPopupAction: { popup: { mealbarPromoRenderer: { id: 'popupUpsell' } } } }
+      ]
+    });
+
+    const raw = JSON.stringify(makePayload());
+    assert.equal(ctx.__blockAdsTv.containsAdKeyword(raw), true);
+
+    const cleaned = ctx.__blockAdsTv.stripAds(makePayload(), '/youtubei/v1/browse');
+    assert.equal(cleaned.contents.length, 1);
+    assert.equal(cleaned.contents[0].videoRenderer.videoId, 'organicKeep');
+    assert.equal('mealbarPromoRenderer' in cleaned.onResponseReceivedActions[0].openPopupAction.popup, false);
+
+    ctx.__applyBlockAdsConfig({ adBlockEnabled: false });
+    const untouched = ctx.__blockAdsTv.stripAds(makePayload(), '/youtubei/v1/browse');
+    assert.equal(untouched.contents.length, 4);
+    assert.equal('mealbarPromoRenderer' in untouched.onResponseReceivedActions[0].openPopupAction.popup, true);
+  });
+
   it('fast-path leaves non-ad JSON untouched', () => {
     const ctx = loadScripts(['config_bridge.js', 'innertube_patcher.js']);
     const raw = JSON.stringify({

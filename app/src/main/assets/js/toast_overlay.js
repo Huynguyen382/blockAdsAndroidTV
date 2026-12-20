@@ -50,11 +50,11 @@
     style.zIndex = '2147483647';
     style.pointerEvents = 'none';
     style.maxWidth = '52vw';
-    style.padding = '14px 24px';
-    style.borderRadius = '10px';
-    style.background = 'rgba(18, 18, 24, 0.88)';
-    style.border = '1px solid rgba(255, 255, 255, 0.16)';
-    style.boxShadow = '0 6px 24px rgba(0, 0, 0, 0.5)';
+    style.padding = '12px 26px';
+    style.borderRadius = '999px';
+    style.background = '#E6181818';
+    style.border = '1px solid rgba(255, 255, 255, 0.14)';
+    style.boxShadow = '0 8px 28px rgba(0, 0, 0, 0.55)';
     style.color = '#F5F7FA';
     style.fontFamily = '"Roboto", "YouTube Sans", Arial, sans-serif';
     style.fontSize = '22px';
