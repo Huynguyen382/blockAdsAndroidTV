@@ -2,7 +2,9 @@ package com.blockadstv.webview
 
 import android.graphics.Bitmap
 import android.net.http.SslError
+import android.os.Build
 import android.util.Log
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -16,7 +18,8 @@ class TvWebViewClient(
     private val documentStartInstalled: Boolean,
     private val onPageStartedCallback: ((String?) -> Unit)? = null,
     private val onPageFinishedCallback: ((String?) -> Unit)? = null,
-    private val onMainFrameErrorCallback: ((Int, String) -> Unit)? = null
+    private val onMainFrameErrorCallback: ((Int, String) -> Unit)? = null,
+    private val onRenderProcessGoneCallback: ((Boolean) -> Unit)? = null
 ) : WebViewClient() {
 
     override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -91,6 +94,27 @@ class TvWebViewClient(
                 Log.w(TAG, "Lỗi HTTP $status khi tải ${request.url}")
             }
         }
+    }
+
+    override fun onRenderProcessGone(
+        view: WebView?,
+        detail: RenderProcessGoneDetail?
+    ): Boolean {
+        val didCrash = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            detail?.didCrash() ?: false
+        } else {
+            false
+        }
+        Log.e(
+            TAG,
+            if (didCrash) {
+                "Tiến trình render WebView bị crash — đang khôi phục."
+            } else {
+                "Tiến trình render WebView bị hệ thống thu hồi (thiếu RAM) — đang khôi phục."
+            }
+        )
+        onRenderProcessGoneCallback?.invoke(didCrash)
+        return true
     }
 
     companion object {
