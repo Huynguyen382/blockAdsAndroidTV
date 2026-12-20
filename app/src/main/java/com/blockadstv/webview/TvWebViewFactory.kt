@@ -56,12 +56,14 @@ object TvWebViewFactory {
 
         webView.apply {
             setLayerType(View.LAYER_TYPE_HARDWARE, null)
-            setBackgroundColor(Color.BLACK)
+            setBackgroundColor(Color.parseColor("#0F0F0F"))
             isFocusable = true
             isFocusableInTouchMode = true
             isVerticalScrollBarEnabled = false
             isHorizontalScrollBarEnabled = false
             overScrollMode = View.OVER_SCROLL_NEVER
+            isLongClickable = false
+            setOnLongClickListener { true }
         }
     }
 

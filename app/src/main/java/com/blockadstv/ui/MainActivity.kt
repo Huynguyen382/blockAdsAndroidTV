@@ -10,6 +10,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.KeyEvent
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.ConsoleMessage
@@ -17,8 +18,12 @@ import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebStorage
 import android.webkit.WebView
+import android.widget.Button
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -37,8 +42,14 @@ import kotlinx.coroutines.launch
 class MainActivity : AppCompatActivity() {
 
     private var webView: WebView? = null
+    private var loadingOverlay: View? = null
+    private var errorOverlay: View? = null
+    private var btnRetry: Button? = null
     private var settingsDialog: SettingsDialog? = null
     private var androidBridge: AndroidBridge? = null
+
+    private var hasMainFrameError: Boolean = false
+    private var isLoadingOverlayDismissed: Boolean = false
 
     private lateinit var settingsRepository: SettingsRepository
     private lateinit var scriptInjector: ScriptInjector
@@ -70,13 +81,21 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_main)
+        applyImmersiveFullscreen()
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         settingsRepository = SettingsRepository(applicationContext)
         scriptInjector = ScriptInjector(applicationContext)
+
+        loadingOverlay = findViewById(R.id.loading_overlay)
+        errorOverlay = findViewById(R.id.error_overlay)
+        btnRetry = findViewById<Button>(R.id.btn_retry).also { button ->
+            button.setOnClickListener { retryLoading() }
+        }
 
         val tvWebView = findViewById<WebView>(R.id.tv_webview)
         webView = tvWebView
@@ -115,18 +134,22 @@ class MainActivity : AppCompatActivity() {
             scriptInjector = scriptInjector,
             documentStartInstalled = documentStartInstalled,
             onPageStartedCallback = { url -> lastKnownUrl = url },
+            onPageCommitVisibleCallback = { url ->
+                lastKnownUrl = url
+                if (!hasMainFrameError) {
+                    fadeOutLoadingOverlay()
+                }
+            },
             onPageFinishedCallback = { url ->
                 lastKnownUrl = url
                 AndroidBridge.pushConfigToWebView(tvWebView, currentSettings)
+                if (!hasMainFrameError) {
+                    fadeOutLoadingOverlay()
+                }
             },
             onMainFrameErrorCallback = { code, desc ->
-                if (!isFinishing && !isDestroyed) {
-                    Toast.makeText(
-                        this,
-                        "Lỗi tải trang ($code): $desc",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
+                Log.w(TAG, "Hiển thị màn hình thử lại do lỗi tải trang ($code): $desc")
+                showErrorOverlay()
             },
             onRenderProcessGoneCallback = { didCrash ->
                 handleWebViewRenderProcessGone(didCrash)
@@ -169,6 +192,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (isErrorOverlayVisible() && !isSettingsOpen() &&
+            (event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+                event.keyCode == KeyEvent.KEYCODE_ENTER ||
+                event.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER)
+        ) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                retryLoading()
+            }
+            return true
+        }
+
         val action = keyEventHandler.handleKeyEvent(
             keyCode = event.keyCode,
             action = event.action,
@@ -223,9 +257,72 @@ class MainActivity : AppCompatActivity() {
 
     private fun isSettingsOpen(): Boolean = settingsDialog?.isShowing == true
 
+    private fun isErrorOverlayVisible(): Boolean = errorOverlay?.visibility == View.VISIBLE
+
     private fun isAtHomeScreen(): Boolean {
+        if (isErrorOverlayVisible()) return true
         val currentUrl = webView?.url ?: lastKnownUrl
         return KeyEventHandler.isHomeUrl(currentUrl)
+    }
+
+    private fun applyImmersiveFullscreen() {
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        controller.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller.hide(WindowInsetsCompat.Type.systemBars())
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            applyImmersiveFullscreen()
+        }
+    }
+
+    private fun showLoadingOverlay() {
+        isLoadingOverlayDismissed = false
+        loadingOverlay?.apply {
+            animate().cancel()
+            alpha = 1f
+            visibility = View.VISIBLE
+        }
+    }
+
+    private fun fadeOutLoadingOverlay() {
+        if (isLoadingOverlayDismissed) return
+        val overlay = loadingOverlay ?: return
+        isLoadingOverlayDismissed = true
+        if (overlay.visibility != View.VISIBLE) return
+        overlay.animate()
+            .alpha(0f)
+            .setDuration(250L)
+            .withEndAction {
+                overlay.visibility = View.GONE
+            }
+            .start()
+    }
+
+    private fun showErrorOverlay() {
+        mainHandler.post {
+            if (isFinishing || isDestroyed) return@post
+            hasMainFrameError = true
+            isLoadingOverlayDismissed = true
+            loadingOverlay?.apply {
+                animate().cancel()
+                visibility = View.GONE
+            }
+            errorOverlay?.visibility = View.VISIBLE
+            btnRetry?.requestFocus()
+        }
+    }
+
+    private fun retryLoading() {
+        val wv = webView ?: return
+        hasMainFrameError = false
+        errorOverlay?.visibility = View.GONE
+        showLoadingOverlay()
+        wv.requestFocus()
+        wv.loadUrl(TvWebViewFactory.YOUTUBE_TV_URL)
     }
 
     private fun forwardBackToWebView() {
@@ -381,6 +478,11 @@ class MainActivity : AppCompatActivity() {
             wv.removeAllViews()
             wv.destroy()
         }
+        loadingOverlay?.animate()?.cancel()
+        btnRetry?.setOnClickListener(null)
+        loadingOverlay = null
+        errorOverlay = null
+        btnRetry = null
         androidBridge = null
         webView = null
         super.onDestroy()

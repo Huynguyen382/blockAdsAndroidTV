@@ -4,14 +4,16 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Minimal shield shape -->
+    <!-- Crisp red rounded-rectangle play mark -->
     <path
-        android:fillColor="#1E293B"
-        android:strokeColor="#38BDF8"
-        android:strokeWidth="3"
-        android:pathData="M54,24 L78,34 L78,55 C78,70 67.5,82 54,87 C40.5,82 30,70 30,55 L30,34 Z" />
-    <!-- Clean geometric play/check accent (no trademark styling) -->
+        android:fillColor="#FFFF0000"
+        android:pathData="M34,34 L74,34 C80.6,34 86,39.4 86,46 L86,62 C86,68.6 80.6,74 74,74 L34,74 C27.4,74 22,68.6 22,62 L22,46 C22,39.4 27.4,34 34,34 Z" />
+    <!-- Centered white play triangle -->
     <path
-        android:fillColor="#38BDF8"
+        android:fillColor="#FFFFFFFF"
         android:pathData="M48,44 L66,54 L48,64 Z" />
+    <!-- Subtle Premium accent pill bar below mark -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M42,80 L66,80 C67.1,80 68,80.9 68,82 C68,83.1 67.1,84 66,84 L42,84 C40.9,84 40,83.1 40,82 C40,80.9 40.9,80 42,80 Z" />
 </vector>
