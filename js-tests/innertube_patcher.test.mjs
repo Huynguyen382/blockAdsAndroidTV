@@ -267,4 +267,40 @@ describe('sponsorblock.js', () => {
     // Non-skip actionType — must not trigger
     assert.equal(sb.findSkipSegment(segments, 65, ['outro'], skipped), null);
   });
+
+  it('re-fetches segments when SponsorBlock is toggled ON or sbCategories changes mid-video', () => {
+    const requested = [];
+    const ctx = loadScripts(['config_bridge.js', 'sponsorblock.js'], {
+      AndroidBridge: {
+        getConfigJson: () => JSON.stringify({
+          adBlockEnabled: true,
+          sponsorBlockEnabled: false,
+          toastEnabled: true,
+          sbCategories: ['sponsor']
+        }),
+        fetchSponsorSegments: (id) => requested.push(id),
+        logDebug: () => {}
+      }
+    });
+
+    const sb = ctx.__blockAdsTv.sponsorBlock;
+    sb.setCurrentVideoId('vid12345678');
+    assert.equal(requested.length, 0);
+
+    // Toggle SponsorBlock ON -> must fetch
+    ctx.__applyBlockAdsConfig({ sponsorBlockEnabled: true, sbCategories: ['sponsor'] });
+    assert.deepEqual(requested, ['vid12345678']);
+
+    // Same categories again -> must NOT re-fetch
+    ctx.__applyBlockAdsConfig({ sponsorBlockEnabled: true, sbCategories: ['sponsor'] });
+    assert.deepEqual(requested, ['vid12345678']);
+
+    // Empty categories -> clears dedup map, does NOT fetch yet
+    ctx.__applyBlockAdsConfig({ sponsorBlockEnabled: true, sbCategories: [] });
+    assert.deepEqual(requested, ['vid12345678']);
+
+    // New categories enabled -> must re-fetch
+    ctx.__applyBlockAdsConfig({ sponsorBlockEnabled: true, sbCategories: ['sponsor', 'intro'] });
+    assert.deepEqual(requested, ['vid12345678', 'vid12345678']);
+  });
 });

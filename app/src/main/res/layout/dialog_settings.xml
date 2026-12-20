@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_tv_dialog"
@@ -16,7 +17,7 @@
             android:id="@+id/tv_settings_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Cài đặt BlockAdsTV"
+            android:text="@string/settings_title"
             android:textColor="#FFF8FAFC"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -26,12 +27,12 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:layout_marginBottom="16dp"
-            android:text="Dùng phím D-Pad (Lên/Xuống/OK) để điều chỉnh. Nhấn Back hoặc Đóng để quay lại."
+            android:text="@string/settings_hint"
             android:textColor="#FF94A3B8"
             android:textSize="13sp" />
 
         <!-- Toggle AdBlock -->
-        <Switch
+        <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switch_adblock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -42,14 +43,14 @@
             android:minHeight="52dp"
             android:paddingHorizontal="16dp"
             android:paddingVertical="10dp"
-            android:text="Chặn quảng cáo (AdBlock)"
+            android:text="@string/settings_adblock"
             android:textColor="#FFF1F5F9"
             android:textSize="16sp"
-            android:thumbTint="#FF3EA6FF"
-            android:trackTint="#FF475569" />
+            app:thumbTint="#FF3EA6FF"
+            app:trackTint="#FF475569" />
 
         <!-- Toggle SponsorBlock -->
-        <Switch
+        <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switch_sponsorblock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -60,11 +61,11 @@
             android:minHeight="52dp"
             android:paddingHorizontal="16dp"
             android:paddingVertical="10dp"
-            android:text="SponsorBlock (Tự bỏ qua tài trợ)"
+            android:text="@string/settings_sponsorblock"
             android:textColor="#FFF1F5F9"
             android:textSize="16sp"
-            android:thumbTint="#FF3EA6FF"
-            android:trackTint="#FF475569" />
+            app:thumbTint="#FF3EA6FF"
+            app:trackTint="#FF475569" />
 
         <!-- SponsorBlock Categories -->
         <TextView
@@ -74,7 +75,7 @@
             android:layout_marginBottom="6dp"
             android:paddingStart="8dp"
             android:paddingEnd="8dp"
-            android:text="Danh mục SponsorBlock:"
+            android:text="@string/settings_sb_categories_label"
             android:textColor="#FFCBD5E1"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -100,7 +101,7 @@
                 android:minHeight="44dp"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="8dp"
-                android:text="Đoạn tài trợ (sponsor)"
+                android:text="@string/settings_sb_sponsor"
                 android:textColor="#FFE2E8F0"
                 android:textSize="15sp" />
 
@@ -116,7 +117,7 @@
                 android:minHeight="44dp"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="8dp"
-                android:text="Phần mở đầu (intro)"
+                android:text="@string/settings_sb_intro"
                 android:textColor="#FFE2E8F0"
                 android:textSize="15sp" />
 
@@ -132,7 +133,7 @@
                 android:minHeight="44dp"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="8dp"
-                android:text="Phần kết thúc (outro)"
+                android:text="@string/settings_sb_outro"
                 android:textColor="#FFE2E8F0"
                 android:textSize="15sp" />
 
@@ -148,7 +149,7 @@
                 android:minHeight="44dp"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="8dp"
-                android:text="Tự quảng bá (selfpromo)"
+                android:text="@string/settings_sb_selfpromo"
                 android:textColor="#FFE2E8F0"
                 android:textSize="15sp" />
 
@@ -164,7 +165,7 @@
                 android:minHeight="44dp"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="8dp"
-                android:text="Nhắc đăng ký / tương tác (interaction)"
+                android:text="@string/settings_sb_interaction"
                 android:textColor="#FFE2E8F0"
                 android:textSize="15sp" />
 
@@ -179,13 +180,13 @@
                 android:minHeight="44dp"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="8dp"
-                android:text="Đoạn không phải nhạc (music_offtopic)"
+                android:text="@string/settings_sb_music_offtopic"
                 android:textColor="#FFE2E8F0"
                 android:textSize="15sp" />
         </LinearLayout>
 
         <!-- Toggle Toast -->
-        <Switch
+        <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switch_toast"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -196,14 +197,15 @@
             android:minHeight="52dp"
             android:paddingHorizontal="16dp"
             android:paddingVertical="10dp"
-            android:text="Toast thông báo khi tự bỏ qua"
+            android:text="@string/settings_toast"
             android:textColor="#FFF1F5F9"
             android:textSize="16sp"
-            android:thumbTint="#FF3EA6FF"
-            android:trackTint="#FF475569" />
+            app:thumbTint="#FF3EA6FF"
+            app:trackTint="#FF475569" />
 
         <!-- Actions -->
         <LinearLayout
+            style="?android:attr/buttonBarStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -211,6 +213,7 @@
 
             <Button
                 android:id="@+id/btn_clear_cache"
+                style="?android:attr/buttonBarButtonStyle"
                 android:layout_width="0dp"
                 android:layout_height="52dp"
                 android:layout_marginEnd="8dp"
@@ -218,7 +221,7 @@
                 android:background="@drawable/bg_tv_button_danger"
                 android:clickable="true"
                 android:focusable="true"
-                android:text="Xóa Cache &amp; Cookies"
+                android:text="@string/settings_clear_cache"
                 android:textAllCaps="false"
                 android:textColor="#FFFEE2E2"
                 android:textSize="15sp"
@@ -226,6 +229,7 @@
 
             <Button
                 android:id="@+id/btn_close_settings"
+                style="?android:attr/buttonBarButtonStyle"
                 android:layout_width="0dp"
                 android:layout_height="52dp"
                 android:layout_marginStart="8dp"
@@ -233,7 +237,7 @@
                 android:background="@drawable/bg_tv_focusable"
                 android:clickable="true"
                 android:focusable="true"
-                android:text="Đóng"
+                android:text="@string/settings_close"
                 android:textAllCaps="false"
                 android:textColor="#FFF8FAFC"
                 android:textSize="15sp"

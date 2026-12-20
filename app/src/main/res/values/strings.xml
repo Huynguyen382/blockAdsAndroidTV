@@ -1,5 +1,17 @@
 <resources>
     <string name="app_name">BlockAdsTV</string>
-    <string name="press_back_again_to_exit">Press Back again to exit</string>
-    <string name="settings_title">BlockAdsTV Settings</string>
+    <string name="settings_title">Cài đặt BlockAdsTV</string>
+    <string name="settings_hint">Dùng phím D-Pad (Lên/Xuống/OK) để điều chỉnh. Nhấn Back hoặc Đóng để quay lại.</string>
+    <string name="settings_adblock">Chặn quảng cáo (AdBlock)</string>
+    <string name="settings_sponsorblock">SponsorBlock (Tự bỏ qua tài trợ)</string>
+    <string name="settings_sb_categories_label">Danh mục SponsorBlock:</string>
+    <string name="settings_sb_sponsor">Đoạn tài trợ (sponsor)</string>
+    <string name="settings_sb_intro">Phần mở đầu (intro)</string>
+    <string name="settings_sb_outro">Phần kết thúc (outro)</string>
+    <string name="settings_sb_selfpromo">Tự quảng bá (selfpromo)</string>
+    <string name="settings_sb_interaction">Nhắc đăng ký / tương tác (interaction)</string>
+    <string name="settings_sb_music_offtopic">Đoạn không phải nhạc (music_offtopic)</string>
+    <string name="settings_toast">Toast thông báo khi tự bỏ qua</string>
+    <string name="settings_clear_cache">Xóa Cache &amp; Cookies</string>
+    <string name="settings_close">Đóng</string>
 </resources>

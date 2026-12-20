@@ -219,7 +219,7 @@
       return;
     }
     observer = new MutationObserver(function () {
-      if (debounceTimer !== null) {
+      if (!isAdBlockEnabled() || debounceTimer !== null) {
         return;
       }
       debounceTimer = setTimeout(function () {
