@@ -51,3 +51,4 @@ desktop.ini
 # Node / JS test artifacts
 node_modules/
 js-tests/node_modules/
+!README.md
